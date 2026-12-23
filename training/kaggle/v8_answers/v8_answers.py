@@ -3,12 +3,19 @@
 The answer stage makes only API calls (NIM's free tier: four readers and the Lightning judge), so it
 runs here instead of on a laptop that sleeps when its lid closes. The harness is the public repo at
 a pinned commit. The queue (v8_build's contexts_*.jsonl, dev rows only; uploaded gzipped, unpacked by Kaggle)
-comes from the private dataset memorable-v8-queue. The NIM key comes from the Kaggle secret NVIDIA_API_KEY, which
+comes from the private dataset memorable-v8-queue. The NIM key comes from a Kaggle secret (SECRET_LABELS), which
 must be attached to this kernel (Add-ons > Secrets). It is never printed or written out.
 
+Kaggle hands secrets only to runs started from its editor (Save Version > Save & Run All). A run started by
+`kaggle kernels push` gets HTTP 400 from the secrets service for every label, even with the secret attached
+(seen 2026-11-25 to 2026-12-23). So push.py sets the kernel up (code, queue, internet, CPU), and the owner
+ticks the secret and starts each session in the editor. Without a secret the job still checks the clone, the
+install and the inputs, then writes status.json with the HTTP error for each label.
+
 A session is capped at 12 h, so the loop is stopped after BUDGET_H. Every finished answer is
-already on disk, and the next session resumes from it: push again with this kernel's output mounted
-(push.py v8_answers --cpu --slug memorable-v8-answers-2 --datasets memorable-v8-queue --sources memorable-v8-answers).
+already on disk, and the next session resumes from it: a second kernel with this one's output mounted
+(push.py v8_answers --cpu --slug memorable-v8-run-2 --datasets memorable-v8-queue --sources memorable-v8-run),
+started from its editor in the same way.
 
 Output in /kaggle/working/run: answers_live.jsonl, ledger_live.jsonl, errors.jsonl, chunks.jsonl,
 status.json (commit, counts, whether the queue is finished).
@@ -32,6 +39,7 @@ RUN = "/kaggle/tmp/run"
 OUT = "/kaggle/working/run"
 BUDGET_H = 11.0
 KEEP = ("answers_live.jsonl", "ledger_live.jsonl", "errors.jsonl", "chunks.jsonl")
+SECRET_LABELS = ("NVIDIA_API_KEY", "NVIDIA_NIM_API_KEY", "NIM_API_KEY")  # the first one attached is used
 
 
 def sh(cmd, **kw):
@@ -83,12 +91,18 @@ def main():
             shutil.copy(prev[0], os.path.join(RUN, name))
     before = whole_lines(os.path.join(RUN, "answers_live.jsonl"))
     print(f"resuming from {before} answers", flush=True)
-    try:  # last, so a run without the secret still checks the clone, the install and the inputs
-        from kaggle_secrets import UserSecretsClient
+    key, tried = None, []  # last, so a run without the secret still checks the clone, the install and the inputs
+    for label in SECRET_LABELS:
+        try:
+            from kaggle_secrets import UserSecretsClient
 
-        key = UserSecretsClient().get_secret("NVIDIA_API_KEY")
-    except Exception as e:  # noqa: BLE001
-        status(done=False, ready=True, answers=before, error=f"secret NVIDIA_API_KEY not attached ({type(e).__name__})")
+            key = UserSecretsClient().get_secret(label)
+            print(f"secret: using label {label}", flush=True)
+            break
+        except Exception as e:  # noqa: BLE001 - Kaggle reports any HTTP error as a ConnectionError; keep the cause
+            tried.append(f"{label}: {type(e).__name__}: {str(e)[:120]} / cause: {str(e.__cause__)[:120]}")
+    if not key:
+        status(done=False, ready=True, answers=before, error="no NIM secret readable", tried=tried)
         return
 
     env = {**os.environ, "NVIDIA_API_KEY": key, "NVIDIA_NIM_API_KEY": key, "E2E_QA_HTTP_TIMEOUT": "600",
