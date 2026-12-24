@@ -109,6 +109,7 @@ LENIENT_ARMS.update({"A3g", "A7"})
 # prereg v7 (answer prompt): A7's contexts answered with prompt variants; D8 is LME-only (no lenient)
 LENIENT_ARMS.update({"A7p1", "A7p2", "A7r"})
 LENIENT_ARMS.update({"A7p1s", "A7p1r"})  # prereg v8 (answer model; A7p1@<reader> is already lenient)
+LENIENT_ARMS.update({"A7p1j"})  # prereg v8.1: the judge check, judged like v7's A7p1 rows
 _GROUP_ORDER: Dict[str, List[str]] = {}  # bench -> group ids, for D5's fixed derangement
 
 # prereg v5 (answer model): a context record may name a reader; the judge stays MODEL. Arms are
@@ -121,6 +122,8 @@ READERS: Dict[str, str] = {
     "kimi": "nvidia_nim/moonshotai/kimi-k3.1-pro",
     "minimax": "nvidia_nim/minimaxai/minimax-m3.1-flash",
     "step": "nvidia_nim/stepfun-ai/step-5-preview",
+    # prereg v8.1 (NIM listing, 2026-12-24; Ultra 404 and Mistral Large 4 410 by then)
+    "glm": "nvidia_nim/z-ai/glm-5.3-flash",
 }
 V5_SEED = 20261119
 LOCOMO_DEV = ("conv-48", "conv-49")  # prereg v5: LoCoMo's dev conversations, drawn with V5_SEED
@@ -751,7 +754,7 @@ async def llm_call(prompt: str, *, system: Optional[str], effort: str, max_token
                 n429 += 1
                 continue
             # transport failures (a dropped connection) are transient, like timeouts (prereg v5 run)
-            if any(x in msg for x in ("503", "502", "500", "overloaded", "timeout", "timed out", "readtimeout",
+            if any(x in msg for x in ("504", "503", "502", "500", "overloaded", "timeout", "timed out", "readtimeout",
                                       "disconnected", "remoteprotocol", "connecterror", "connection reset",
                                       "readerror")) and nother < len(waits_other):
                 await asyncio.sleep(waits_other[nother])
@@ -840,15 +843,20 @@ def answer_prompt(rec: Dict[str, Any]) -> str:
 async def answer_one(rec: Dict[str, Any], ledger: Ledger, stub: bool, sem) -> Dict[str, Any]:
     prompt = answer_prompt(rec)
     reader = READERS[rec["reader"]] if rec.get("reader") else None  # prereg v5; None = MODEL
-    async with sem:
-        t = time.perf_counter()
-        text, usage = await llm_call(prompt, system=None, effort="low", max_tokens=ANSWER_MAX_TOKENS,
-                                     stub=_stub_answer(rec["context"]) if stub else None, model=reader)
-    ledger.add({"arm": rec["arm"], "qid": rec["qid"], "call": "answer", "model": reader or MODEL,
-                "usage": usage, "cost": _cost(usage),
-                "ms": round(1000 * (time.perf_counter() - t)), "parsed": bool(text)})
+    if rec.get("replay_response") is not None:  # prereg v8.1: a stored response, judged again; no reader call
+        text, usage = rec["replay_response"], {"in": 0, "cached": 0, "out": 0, "reasoning": 0}
+        ledger.add({"arm": rec["arm"], "qid": rec["qid"], "call": "replay", "usage": usage, "cost": 0.0, "ms": 0,
+                    "parsed": bool(text)})
+    else:
+        async with sem:
+            t = time.perf_counter()
+            text, usage = await llm_call(prompt, system=None, effort="low", max_tokens=ANSWER_MAX_TOKENS,
+                                         stub=_stub_answer(rec["context"]) if stub else None, model=reader)
+        ledger.add({"arm": rec["arm"], "qid": rec["qid"], "call": "answer", "model": reader or MODEL,
+                    "usage": usage, "cost": _cost(usage),
+                    "ms": round(1000 * (time.perf_counter() - t)), "parsed": bool(text)})
     fallback = False
-    if not text and not stub:  # prereg v3: thinking ran to the cap with no reply -> ask once without thinking
+    if not text and not stub and rec.get("replay_response") is None:  # prereg v3: thinking ran to the cap with no reply -> ask once without thinking
         fallback = True
         async with sem:
             t = time.perf_counter()
@@ -954,6 +962,14 @@ async def _probe(model: Optional[str] = None) -> str:
         MODEL = saved
 
 
+def fatal_stop(reason: Optional[str]) -> bool:
+    """A chunk stop that another chunk cannot fix: the budget cap, or an HTTP 4xx other than 429 (e.g. a model
+    NIM removed: 404, 410). Rate limits, timeouts and 5xx errors stay transient (prereg v8.1)."""
+    if not reason:
+        return False
+    return reason.startswith("budget cap") or bool(re.search(r"HTTP 4(?!29)\d\d\b", reason))
+
+
 async def cmd_answer_loop(args) -> None:
     """
     Chunked run under a provider quota (owner's choice, prereg v3 amendment): probe every
@@ -984,6 +1000,9 @@ async def cmd_answer_loop(args) -> None:
             f.write(json.dumps({"ts": stamp, "probe": "ok", "chunk_s": round(time.time() - t), **summary}) + "\n")
         if summary["remaining"] == 0 and not summary["stop"]:
             print("all queued items answered", flush=True)
+            break
+        if fatal_stop(summary["stop"]):
+            print(f"STOP (not transient, loop ends): {summary['stop']}", flush=True)
             break
         await asyncio.sleep(args.probe_every)
     (run / "answer_loop.pid").unlink(missing_ok=True)

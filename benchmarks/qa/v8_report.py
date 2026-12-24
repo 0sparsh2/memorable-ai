@@ -51,7 +51,9 @@ def answer_times(run: Path) -> dict:
     return {k: sorted(v) for k, v in out.items()}
 
 
-def report(run: Path, v7_run: Path = V7ANS) -> tuple:
+def report(run: Path, v7_run: Path = V7ANS, drift_arm: str = "A7p1r",
+           drift_label: str = "Drift (U·P1r vs v7's A7·P1)") -> tuple:
+    """drift_arm: v8's U·P1r (Ultra answers again), or v8.1's A7p1j (v7's Ultra answers judged again)."""
     cells = load(run)
     v7 = load(v7_run)
     for key in (("locomo", "A7p1", "ultra"), ("lme", "A7p1", "ultra"), ("lme", "D8p1", "ultra")):
@@ -65,8 +67,8 @@ def report(run: Path, v7_run: Path = V7ANS) -> tuple:
     complete = bool(arms) and all(
         len(cell("locomo", a7, rd)) >= N["locomo"] and len(cell("lme", a7, rd)) >= N["lme"]
         and len(cell("lme", d8, rd)) >= N["d8"] for a7, d8, rd in arms) and all(
-        len(cell(b, "A7p1", "ultra")) >= N[b] for b in ("locomo", "lme")) and len(cell("locomo", "A7p1r", "ultra")) >= \
-        N["drift_locomo"] and len(cell("lme", "A7p1r", "ultra")) >= N["drift_lme"]
+        len(cell(b, "A7p1", "ultra")) >= N[b] for b in ("locomo", "lme")) and len(cell("locomo", drift_arm, "ultra")) >= \
+        N["drift_locomo"] and len(cell("lme", drift_arm, "ultra")) >= N["drift_lme"]
     times = answer_times(run)
 
     lines = ["Baseline U·P1 rows are v7's A7·P1 and D8·P1 answers (Ultra, P1). Every reader answers with thinking on.", "",
@@ -112,7 +114,7 @@ def report(run: Path, v7_run: Path = V7ANS) -> tuple:
         verdict["B24"] = choice
     drift = {}
     for b in ("locomo", "lme"):
-        a, r = cell(b, "A7p1", "ultra"), cell(b, "A7p1r", "ultra")
+        a, r = cell(b, "A7p1", "ultra"), cell(b, drift_arm, "ultra")
         both = [q for q in r if q in a and METRIC[b] in r[q] and METRIC[b] in a[q]]
         if both:
             drift[b] = {"agree": sum(bool(r[q][METRIC[b]]) == bool(a[q][METRIC[b]]) for q in both) / len(both),
@@ -127,7 +129,7 @@ def report(run: Path, v7_run: Path = V7ANS) -> tuple:
         lines.append(f"| B23 D8 {lab} − U·P1 (declined) | LME-dev {fmtd(d23[lab])} | {verdict.get(f'B23 {lab}', 'pending')} |")
     lines.append("| B24 choice | " + (f"runner-up − best on LME-dev J {fmtd(runner)}" if runner else "—")
                  + f" | {('reader = ' + choice) if choice else 'pending'} |")
-    lines.append("| Drift (U·P1r vs v7's A7·P1) | " + "; ".join(f"{b} {100 * v['agree']:.0f}% of {v['n']}"
+    lines.append(f"| {drift_label} | " + "; ".join(f"{b} {100 * v['agree']:.0f}% of {v['n']}"
                                                             for b, v in drift.items())
                  + f" | {'ok' if drift_ok else ('re-answer U·P1' if drift_ok is False else 'pending')} |")
 

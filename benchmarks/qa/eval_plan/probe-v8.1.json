@@ -1,0 +1,54 @@
+{
+ "attempts": [
+  {
+   "ts": "2026-12-24 22:32 IST",
+   "results": [
+    {
+     "reader": "ultra",
+     "model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "status": "error: RuntimeError: HTTP 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '8c5526a6-7ce6-4d65-b5d6-62c72144cf15': Not found for acc",
+     "seconds": 0.5,
+     "in_tokens": null,
+     "out_tokens": null,
+     "served_model": null
+    },
+    {
+     "reader": "kimi",
+     "model": "moonshotai/kimi-k3.1-pro",
+     "status": "error: ReadTimeout: ",
+     "seconds": 600.1,
+     "in_tokens": null,
+     "out_tokens": null,
+     "served_model": null
+    },
+    {
+     "reader": "step",
+     "model": "stepfun-ai/step-5-preview",
+     "status": "error: ReadTimeout: ",
+     "seconds": 600.1,
+     "in_tokens": null,
+     "out_tokens": null,
+     "served_model": null
+    },
+    {
+     "reader": "minimax",
+     "model": "minimaxai/minimax-m3.1-flash",
+     "status": "error: ReadTimeout: ",
+     "seconds": 600.1,
+     "in_tokens": null,
+     "out_tokens": null,
+     "served_model": null
+    },
+    {
+     "reader": "glm",
+     "model": "z-ai/glm-5.3-flash",
+     "status": "error: ReadTimeout: ",
+     "seconds": 600.1,
+     "in_tokens": null,
+     "out_tokens": null,
+     "served_model": null
+    }
+   ]
+  }
+ ]
+}
