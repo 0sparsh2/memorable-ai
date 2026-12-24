@@ -6,10 +6,11 @@ a pinned commit. The queue (v8_build's contexts_*.jsonl, dev rows only; uploaded
 comes from the private dataset memorable-v8-queue. The NIM key comes from a Kaggle secret (SECRET_LABELS), which
 must be attached to this kernel (Add-ons > Secrets). It is never printed or written out.
 
-Kaggle hands secrets only to runs started from its editor (Save Version > Save & Run All). A run started by
-`kaggle kernels push` gets HTTP 400 from the secrets service for every label, even with the secret attached
-(seen 2026-11-25 to 2026-12-23). So push.py sets the kernel up (code, queue, internet, CPU), and the owner
-ticks the secret and starts each session in the editor. Without a secret the job still checks the clone, the
+Start each session from Kaggle's editor (Save Version > Save & Run All) with the secret attached: that works
+(2026-12-24). Runs started by `kaggle kernels push` got HTTP 400 from the secrets service, but no secret was
+attached to the kernel then (an editor run said "No user secrets exist for kernel id ... and label ..."), so
+whether a pushed run can read an attached secret is untested. push.py sets the kernel up (code, queue,
+internet, CPU). Without a secret the job still checks the clone, the
 install and the inputs, then writes status.json with the HTTP error for each label.
 
 A session is capped at 12 h, so the loop is stopped after BUDGET_H. Every finished answer is

@@ -30,4 +30,20 @@ The owner approved the full run and asked for it to run on Kaggle rather than th
 - Job: `training/kaggle/v8_answers/v8_answers.py`, CPU only, which stops itself after 11 h of a 12 h session. Every finished answer is on disk, and a second session resumes from the first's output.
 - Afterwards the answers, ledger and errors are copied into `runs/v8ans` and scored there with `v8_report --final`.
 
-- **The key, 2026-11-25 to 2026-12-23:** every run pushed with `kaggle kernels push` loaded the code and the queue, then got HTTP 400 from Kaggle's secrets service for every label, even after the owner attached `NVIDIA_API_KEY` to the kernel (`memorable-v8-answers` versions 1–3, `memorable-v8-run` versions 1–3). The CLI's push request has no field for secrets, and Kaggle gives them only to runs started from its editor. The kernel is now `memorable-v8-run`, and the owner starts each session from its editor (Save Version → Save & Run All). No answer has been requested yet, so the wait changes nothing in the prereg.
+- **The key, 2026-11-25 to 2026-12-23:** every run pushed with `kaggle kernels push` loaded the code and the queue, then got HTTP 400 from Kaggle's secrets service for every label (`memorable-v8-answers` versions 1–3, `memorable-v8-run` versions 1–3). The CLI's push request has no field for secrets. (Corrected 2026-12-24: the first run started from the editor said "No user secrets exist for kernel id … and label NVIDIA_API_KEY", so no secret was attached at the time. Whether a pushed run can read an attached secret is untested.) The kernel is now `memorable-v8-run`, and the owner starts each session from its editor (Save Version → Save & Run All). No answer has been requested yet, so the wait changes nothing in the prereg.
+
+## The models, 2026-12-24
+
+The owner attached the secret and started `memorable-v8-run` from the editor at 10:54 UTC. The job read the key (`secret: using label NVIDIA_API_KEY`) and started `answer-loop`. Its first chunk answered nothing in 352 s and stopped on an HTTP 504, and the loop went on probing and starting chunks. A 504 is a gateway timeout, which the prereg's full-run stop rule does not count.
+
+A check from the laptop (one 3-word request per model, thinking off, 120 s timeout) found the frozen arms broken a month after the freeze:
+
+| Model | Role | Result |
+|---|---|---|
+| Lightning | judge | answered in 0.8 s |
+| Ultra (`nvidia/nemotron-3-ultra-550b-a55b`) | U·P1s, drift check | HTTP 404, "Function … Not Found", three times over a minute; still in NIM's model list |
+| Mistral Large 4 (`mistralai/mistral-large-4-1t-a52b`) | M·P1 | HTTP 410 Gone; no longer in NIM's model list |
+| Kimi K3.1 Pro | K·P1 | read timeout at 120 s |
+| Step 5 | X·P1 | read timeout at 120 s |
+
+The harness does not retry a 404 or 410, so every chunk that reaches an Ultra or Mistral row stops, and the run cannot finish as frozen. No v8 answer has been judged or read. M·P1 cannot run at all. Running without it, or with a replacement reader, is a change after the pilot, so it needs prereg v8.1.
