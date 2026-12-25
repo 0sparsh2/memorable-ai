@@ -1,6 +1,6 @@
 # Preregistration v8.1: the answer model, on the readers NIM still serves
 
-**Status:** draft, amended 2026-12-25; frozen when the pilot starts. It replaces v8, which cannot run as frozen ([pilot-notes-v8.md](pilot-notes-v8.md), "The models, 2026-12-24"): a month after v8's freeze, NIM returns HTTP 404 for Ultra and HTTP 410 Gone for Mistral Large 4. No v8 answer was judged or read, so nothing seen informs this draft. v3–v8's arms and answers are untouched.
+**Status:** frozen 2026-12-25 16:27 IST, when the pilot started (commit ae1a943). Any change from here is prereg v8.2. It replaces v8, which cannot run as frozen ([pilot-notes-v8.md](pilot-notes-v8.md), "The models, 2026-12-24"): a month after v8's freeze, NIM returns HTTP 404 for Ultra and HTTP 410 Gone for Mistral Large 4. No v8 answer was judged or read, so nothing seen informs this draft. v3–v8's arms and answers are untouched.
 
 **History of the draft (all before any freeze or pilot):**
 - **2026-12-24, first draft.** The owner chose the readers NIM then listed: Kimi K3.1 Pro, Step 5, MiniMax M3.1 Flash and GLM 5.3 Flash, compared with v7's Ultra answers. The dry run passed. The probe's first attempt ([probe-v8.1.json](probe-v8.1.json)) timed out at 600 s for all four, and Ultra returned 404.
