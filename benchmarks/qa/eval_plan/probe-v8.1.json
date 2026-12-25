@@ -49,6 +49,29 @@
      "served_model": null
     }
    ]
+  },
+  {
+   "ts": "2026-12-25 16:25 IST",
+   "results": [
+    {
+     "reader": "ultra",
+     "model": "nvidia/nemotron-3-ultra-550b-a55b",
+     "status": "error: RuntimeError: HTTP 404: {\"status\":404,\"title\":\"Not Found\",\"detail\":\"Function '8c5526a6-7ce6-4d65-b5d6-62c72144cf15': Not found for acc",
+     "seconds": 0.6,
+     "in_tokens": null,
+     "out_tokens": null,
+     "served_model": null
+    },
+    {
+     "reader": "super",
+     "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+     "status": "ok",
+     "seconds": 3.7,
+     "in_tokens": 25152,
+     "out_tokens": 113,
+     "served_model": "private/nvidia/nemotron-3.5-super-120b-a12b"
+    }
+   ]
   }
  ]
 }

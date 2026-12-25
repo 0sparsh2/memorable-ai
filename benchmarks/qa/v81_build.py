@@ -1,7 +1,7 @@
 """
 prereg v8.1 (the answer model, on the readers NIM still serves): probe, then queue A7·P1's contexts per reader.
 
-    python -m benchmarks.qa.v81_build probe [--readers ultra,kimi,step,minimax,glm]   # availability and latency only
+    python -m benchmarks.qa.v81_build probe [--readers ultra,super]   # availability and latency only
     python -m benchmarks.qa.v81_build build --run benchmarks/qa/runs/v81ans [--pilot] [--readers ...]
 
 Source: v7's queued A7·P1 and D8·P1 rows (runs/v7ans/contexts_*.jsonl), byte for byte, as in v8.
@@ -29,7 +29,7 @@ from benchmarks.qa.v6_build import DRIFT, stratified_exact  # noqa: E402
 from benchmarks.qa.v8_build import BASE, EXPECTED, EXPECTED_D8, V7ANS, checks, probe, v7_rows  # noqa: E402
 
 V81_SEED = 20261224
-READERS_V81 = ("kimi", "step", "minimax", "glm")
+READERS_V81 = ("super",)  # amended 2026-12-25: Kimi, Step, MiniMax and GLM hang on NIM (prereg-v8.1.md)
 PROBE_READERS = ("ultra",) + READERS_V81  # Ultra's state is recorded too; it has no arm
 PROBE_LOG = ROOT / "benchmarks" / "qa" / "eval_plan" / "probe-v8.1.json"
 

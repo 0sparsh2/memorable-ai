@@ -124,6 +124,8 @@ READERS: Dict[str, str] = {
     "step": "nvidia_nim/stepfun-ai/step-5-preview",
     # prereg v8.1 (NIM listing, 2026-12-24; Ultra 404 and Mistral Large 4 410 by then)
     "glm": "nvidia_nim/z-ai/glm-5.3-flash",
+    # prereg v8.1 as amended 2026-12-25: NVIDIA-hosted; the third-party readers hang on NIM
+    "super": "nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b",
 }
 V5_SEED = 20261119
 LOCOMO_DEV = ("conv-48", "conv-49")  # prereg v5: LoCoMo's dev conversations, drawn with V5_SEED

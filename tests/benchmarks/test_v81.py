@@ -82,3 +82,12 @@ def test_v81_report_uses_the_judge_check_and_lists_reader_arms():
     assert arms_in(cells) == [("A7p1", "D8p1", "glm"), ("A7p1", "D8p1", "minimax")]
     assert label("A7p1", "glm") == "glm·P1"
     assert "glm" in e2e_qa.READERS
+
+
+def test_v81_reader_is_nemotron_super():
+    """Amended 2026-12-25: the one reader arm is NVIDIA-hosted Nemotron 3.5 Super; Ultra is probed only."""
+    from benchmarks.qa import v81_build
+
+    assert v81_build.READERS_V81 == ("super",)
+    assert v81_build.PROBE_READERS == ("ultra", "super")
+    assert e2e_qa.READERS["super"] == "nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b"
