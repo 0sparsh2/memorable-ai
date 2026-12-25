@@ -258,3 +258,38 @@ Notes:
 - P1 − P0: +5.5 LoCoMo J-strict (CI +2.6…+8.9) and +6.7 LME J (CI +1.3…+12.7). LME preference questions go from 40 to 80. B21 picks P1 over P2 (P2 − P1 on LME is −2.0, CI −6.7…+2.7). See `results-v7.md`.
 - Against the published best: LoCoMo J-lenient is +4.1 above on dev; LongMemEval is 6.9 short (17 misses of 150: preference 5, temporal 4, multi-session 3, knowledge-update 3, assistant 2). These are dev rows with a Lightning judge, so the comparison is indicative only.
 - Correction: earlier entries and preregs called the reader "thinking off". Readers have always answered with thinking on (Ultra: a median of 465 output tokens for an 83-token answer); only the observer runs with thinking off.
+
+## 2026-12-25: v8.1 answer model: Nemotron 3.5 Super misses B22 (LME-dev 84.7, LoCoMo-dev 95.4 lenient) (commit 4960571)
+
+| QA arm | LoCoMo J-strict | LoCoMo J-lenient | LongMemEval J | answered / queued |
+|---|---|---|---|---|
+| A0 full context | 71.1 [67–75] | 92.7 [91–95] | 51.4 [34–69] | 678 / 1639 |
+| A1 BM25 only | 53.2 [49–57] | — | 70.3 [64–76] | 886 / 2040 |
+| A2 v0.3 (RRF) | 62.2 [58–66] | — | 72.6 [67–79] | 836 / 2040 |
+| A3 current (score fusion + Ettin-17M) | 67.2 [63–71] | 84.4 [82–87] | 75.8 [70–81] | 856 / 2040 |
+| A3w current, 40 turns | 68.8 [65–72] | — | 74.0 [68–80] | 883 / 2040 |
+| A4 current + fine-tuned MiniLM | 62.2 [55–69] | 84.4 [79–89] | 79.0 [68–89] | 242 / 2040 |
+| A5 current + 20 LLM facts | 65.7 [54–77] | 87.1 [79–94] | 75.8 [67–84] | 169 / 599 |
+| A6 current, 80 turns | 82.8 [72–91] | — | 75.8 [68–84] | 157 / 599 |
+| D5 decoy: another conversation's facts | 71.4 [43–100] | — | — | 7 / 100 |
+| A3r A3 answered again (drift check) | 50.0 [0–100] | — | 75.0 [55–95] | 24 / 60 |
+
+Published (self-reported, other answer models): best LoCoMo 93.6 (Agent Zero Memory), best LongMemEval 95.6 (Agent Zero Memory); Zep 81.5 / 71.2. Full table: `python -m benchmarks.qa.compare`.
+
+Notes:
+- Retrieval was not re-run (`--skip-retrieval`): nothing under `memorable_ai/` changed since v7 (a7d0256), and v8.1 changed only the reader.
+- The QA rows above are the v3/v4 loop (answered by Lightning), as in earlier entries.
+
+**Answer model (prereg v8.1, final; A7 contexts, prompt P1, thinking on, Lightning judge; dev rows: LoCoMo conv-48/49, 347 questions; LongMemEval-dev, 150):**
+
+| Reader | LoCoMo J-strict | LoCoMo J-lenient | LongMemEval J | Declines D8 (guard) | Answer s (p50 / p95) |
+|---|---|---|---|---|---|
+| Ultra, v7's answers (baseline; NIM now returns 404) | **88.2** [85–91] | **97.7** [96–99] | **88.7** [83–93] | 96.8 [94–99] | 9.5 / 52.6 |
+| Nemotron 3.5 Super (120B-A12B) | 84.7 [81–88] | 95.4 [93–97] | 84.7 [79–90] | 96.0 [92–99] | 8 / 114 |
+| Published best (self-reported) | — | 93.6 (Agent Zero) | 95.6 (Agent Zero) | | |
+
+- Super − Ultra: −3.5 LoCoMo J-strict (CI −6.6…−0.3) and −4.0 LME J (CI −10.7…+2.7). B22 misses, B23 passes, and B24 picks Ultra, which NIM no longer serves. See `results-v8.1.md`.
+- The loss is on LME preference (52 against 80) and LoCoMo multi-hop (69.0 against 84.5); other categories are level. Super's answers are about a quarter as long (median 58 against 250 characters on LME).
+- Why only Super: v8's Ultra and Mistral Large 4 left NIM (404, 410), and the third-party readers v8.1 first named (Kimi, Step 5, MiniMax, GLM) never answered on this key.
+- Judge check: 60 of 60 re-judged v7 verdicts agree, so Lightning has not drifted since v7.
+- Against the published best: LoCoMo J-lenient stays above on dev (+1.8 with Super). LongMemEval is 10.9 short with Super and was 6.9 short with Ultra. The held-out reader (and observer) is the next decision.
