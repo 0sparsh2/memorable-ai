@@ -1,6 +1,6 @@
 # Preregistration v9: a prompt for the reader NIM still serves
 
-**Status:** draft, 2026-12-26; dry run passed ([dry-run-v9.json](dry-run-v9.json)); frozen when the pilot starts.
+**Status:** frozen 2026-12-26 11:12 IST, when the pilot started (commit 25b6f9c); dry run passed ([dry-run-v9.json](dry-run-v9.json)). Any change from here is prereg v9.1.
 
 **Why.** v8.1 ([results-v8.1.md](results-v8.1.md)) found Nemotron 3.5 Super, the strongest reader NIM still answers with on this key, 3.5 points below Ultra on LoCoMo-dev J-strict and 4.0 below on LME-dev J, with v7's prompt P1 (chosen with Ultra). After v8.1 was final, Super's dev misses were read beside Ultra's answers to the same questions:
 
