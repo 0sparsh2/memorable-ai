@@ -111,6 +111,12 @@ LENIENT_ARMS.update({"A7p1", "A7p2", "A7r"})
 LENIENT_ARMS.update({"A7p1s", "A7p1r"})  # prereg v8 (answer model; A7p1@<reader> is already lenient)
 LENIENT_ARMS.update({"A7p1j"})  # prereg v8.1: the judge check, judged like v7's A7p1 rows
 LENIENT_ARMS.update({"A7p3"})  # prereg v9: P3 (A7p1s and A7p1r are lenient since v8)
+# prereg v10 (observer): A7s<P> = A3g + Super's log, A7<P>r = the drift check, for P★ in v9's choices
+LENIENT_ARMS.update({f"A7s{p}" for p in ("p1", "p1s", "p3")} | {f"A7{p}r" for p in ("p1", "p1s", "p3")})
+# prereg v10: <arm>f rows replay the final answer extracted from a step-by-step response (v10_build.final_answer),
+# judged by Mem0's lenient judge only, the number set beside published LoCoMo scores
+LENIENT_ONLY_ARMS = {f"A7s{p}f" for p in ("p1", "p1s", "p3")} | {f"A7{p}f" for p in ("p1", "p1s", "p3")}
+LENIENT_ARMS.update(LENIENT_ONLY_ARMS)
 _GROUP_ORDER: Dict[str, List[str]] = {}  # bench -> group ids, for D5's fixed derangement
 
 # prereg v5 (answer model): a context record may name a reader; the judge stays MODEL. Arms are
@@ -814,8 +820,9 @@ async def judge(rec: Dict[str, Any], response: str, ledger: Ledger, stub: bool, 
                                            rec["abstention"]), None, parse_yes_no))
     else:
         qtype = "temporal-reasoning" if rec["category"] == "temporal" else "single-session-user"
-        jobs.append(("j_strict", lme_judge_prompt(qtype, rec["question"], rec["answer"], response), None,
-                     parse_yes_no))
+        if base_arm(rec["arm"]) not in LENIENT_ONLY_ARMS:
+            jobs.append(("j_strict", lme_judge_prompt(qtype, rec["question"], rec["answer"], response), None,
+                         parse_yes_no))
         if base_arm(rec["arm"]) in LENIENT_ARMS or rec["arm"].startswith("decoy:"):
             jobs.append(("j_lenient", mem0_judge_prompt(rec["question"], rec["answer"], response),
                          MEM0_JUDGE_SYSTEM, parse_label))

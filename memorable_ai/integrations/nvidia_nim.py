@@ -22,17 +22,16 @@ LITELLM_PROVIDER_PREFIX = "nvidia_nim/"
 # Chat models checked against integrate.api.nvidia.com on 2026-11-18 (free tier: /v1/models plus
 # one probe per model, a short dated question). NIM retires models often: deepseek-v4-flash and
 # deepseek-v4.1-flash, llama-3.1-8b, gpt-oss-20b and others now return 410 Gone or are no longer
-# listed. `fetch_available_models()` lists what is live.
+# listed. `fetch_available_models()` lists what is live. Since 2026-12-24 Nemotron 3 Ultra returns
+# 404 and Mistral Large 4 410 Gone, so both are dropped; the third-party models below hang on the
+# free tier (no response headers within 240 s, 2026-12-25).
 NIM_LLM_MODELS: Dict[str, str] = {
     # measured: correct answers, 0.2-6 s per call; reasons by default (chat_template_kwargs.enable_thinking)
     "nvidia/nemotron-3.5-lightning-30b-a3b": "Default: fast MoE (3B active), reasoning on by default",
     # measured: 4-7 s for ~500 output tokens, thinking off
     "nvidia/nemotron-3.5-bolt-e4b": "Fast small model; good for short structured generation",
-    # measured 2026-11-18: 2.7 s with thinking (correct); 2.1 s without (wrong on the probe).
-    # 2026-11-19: thinks unless told not to (420 vs 54 output tokens, 10.9 s vs 0.8 s on a JSON job)
-    "nvidia/nemotron-3-ultra-550b-a55b": "Largest Nemotron (55B active, 1M context); fast on the free tier",
-    # measured 2026-11-18: 8.3 s, correct; reasons even with enable_thinking=false
-    "mistralai/mistral-large-4-1t-a52b": "Mistral Large 4 (52B active); always reasons",
+    # measured 2026-12-25: 0.7 s on a short prompt, 3.7 s on a 25k-token prompt; thinks unless told not to
+    "nvidia/nemotron-3.5-super-vl-120b-a12b": "Nemotron 3.5 Super (12B active); largest NVIDIA model served",
     # measured 2026-11-18: correct, but the free tier queues them (60-190 s per call)
     "moonshotai/kimi-k3.1-pro": "Kimi K3.1 Pro (104B active, 1M context); slow on the free tier",
     "minimaxai/minimax-m3.1-flash": "MiniMax M3.1 Flash; slow on the free tier",
@@ -46,7 +45,7 @@ NIM_LLM_MODELS: Dict[str, str] = {
 RECOMMENDED_MEMORY_MODELS: List[str] = [
     "nvidia/nemotron-3.5-lightning-30b-a3b",
     "nvidia/nemotron-3.5-bolt-e4b",
-    "nvidia/nemotron-3-ultra-550b-a55b",
+    "nvidia/nemotron-3.5-super-vl-120b-a12b",
 ]
 
 SLOW_MODELS: List[str] = [
@@ -62,7 +61,11 @@ DEFAULT_MEMORY_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 # summaries, entity resolution) want short structured output: thinking costs 10-25x the
 # latency (measured 2-5 s vs 0.2 s) and can use up max_tokens before any JSON is written,
 # which the pipeline would read as "nothing to remember". MEMORABLE_LLM__THINKING=on keeps it.
-THINKING_BY_DEFAULT = {"nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b"}
+THINKING_BY_DEFAULT = {
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "nvidia/nemotron-3-ultra-550b-a55b",  # no longer served (404 since 2026-12-24); kept for old configs
+}
 
 
 def request_defaults(model: str) -> Dict[str, object]:

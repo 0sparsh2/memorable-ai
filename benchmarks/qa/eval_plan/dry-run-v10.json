@@ -1,0 +1,15 @@
+{
+ "CHECK: price-table": "ok ($0; NIM free tier: Nemotron 3.5 Super as observer and reader; Lightning judge)",
+ "CHECK: probe": "ok (Super as observer via the library on 3 conv-48 sessions: 3/3 parsed JSON, 10-15 observations each, no thinking text or reasoning content, enable_thinking=false sent, 7.4-13.1 s)",
+ "CHECK: excerpt-identity": "ok (today's code rebuilds v6's A3g excerpts byte for byte, 347/347 dev questions; question, date line, answer, category equal; peak RSS 716 MB, CPU)",
+ "CHECK: input-shapes": "ok (queue from v6's A7/D7 rows standing in for Super's: A7sp1s 347, D7sp1s 347, A7p1sr 40; v10_build refuses rows whose excerpts differ from v6's A3g)",
+ "CHECK: baseline": "ok (v9's A7p1s@super answers, 347, present in runs/v9ans)",
+ "CHECK: finals": "ok (finals appended A7sp1sf 347 and A7p1sf 347 replay rows; judged lenient-only, no j_strict, no reader call; baseline finals limited to the run's own questions)",
+ "CHECK: extraction-audit": "ok (40/40 sampled dev extractions hold the conclusion; 249/347 LoCoMo P1s responses carry an Answer: marker; median final answer 86 chars; the 5 extractions that turn a non-refusal into a refusal are responses that conclude 'I don't know' after reasoning)",
+ "CHECK: blinding": "ok (P1s unchanged from v9; judge sees question, gold and response or final answer only; queue shuffled with seed 20261227)",
+ "CHECK: length-budget": "ok (largest prompt ~33.8k tokens, as in v8.1/v9)",
+ "CHECK: pipeline": "ok (stub answers and verdicts filled 734 + 694 rows; v10_report scored B28-B31 and the drift check and kept stage 2 gated)",
+ "CHECK: split-disjointness": "ok (dev rows only; held-out conversations not read)",
+ "CHECK: tests": "ok (test_v10 5 tests, test_nvidia_nim 7 tests, with test_v9 and test_v81: 26 passed)",
+ "DRY_RUN_RESULT": "pass"
+}
