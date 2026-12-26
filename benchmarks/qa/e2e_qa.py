@@ -110,6 +110,7 @@ LENIENT_ARMS.update({"A3g", "A7"})
 LENIENT_ARMS.update({"A7p1", "A7p2", "A7r"})
 LENIENT_ARMS.update({"A7p1s", "A7p1r"})  # prereg v8 (answer model; A7p1@<reader> is already lenient)
 LENIENT_ARMS.update({"A7p1j"})  # prereg v8.1: the judge check, judged like v7's A7p1 rows
+LENIENT_ARMS.update({"A7p3"})  # prereg v9: P3 (A7p1s and A7p1r are lenient since v8)
 _GROUP_ORDER: Dict[str, List[str]] = {}  # bench -> group ids, for D5's fixed derangement
 
 # prereg v5 (answer model): a context record may name a reader; the judge stays MODEL. Arms are

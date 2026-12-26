@@ -40,6 +40,15 @@ ANSWER_INSTRUCTIONS = {
            "know if the memories do not contain it; if it asks for advice, suggestions or an opinion, a helpful "
            "answer that draws on what the memories say about the user: their preferences, past experiences, "
            "plans and circumstances.",
+    # prereg v9: P1 fitted to Nemotron 3.5 Super, written from v8.1's dev misses (prereg-v9.md, "Why"):
+    # lists name every item the memories support, and advice never says "don't know".
+    "p3": f"Answer the question using these memories. {_DATES} If the question asks about facts or events, "
+          "answer in a sentence or two; when several memories bear on it, such as a question about someone's "
+          "hobbies, places or experiences, name every item they support. If the memories do not contain the "
+          "answer, say that you don't know. If it asks for advice, suggestions or an opinion, do not say that you "
+          "don't know: give a helpful answer built on what the memories say about the user (their preferences, "
+          "past experiences, purchases, plans and circumstances), and say how each suggestion connects to those "
+          "details.",
 }
 ANSWER_PROMPTS = {k: _ANSWER_HEAD + v + _ANSWER_TAIL for k, v in ANSWER_INSTRUCTIONS.items()}
 assert ANSWER_PROMPTS["p0"] == ANSWER_PROMPT
