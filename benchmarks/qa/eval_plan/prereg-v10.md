@@ -1,6 +1,6 @@
 # Preregistration v10: Nemotron 3.5 Super as observer, then LoCoMo's held-out run
 
-**Status:** draft, 2026-12-27. Not frozen; the freeze is when the pilot starts. P★ = **P1s**, v9's B27 choice (`results-v9.md`, commit 1d254c0).
+**Status:** frozen 2026-12-27 00:48 IST, at the pilot's start (draft commit afbcb98). Any change to bars, arms, decoys, stop rules, prompt, observer, judges or the extraction rule from here is prereg v10.1. P★ = **P1s**, v9's B27 choice (`results-v9.md`, commit 1d254c0).
 
 **Why.** Every dev number since v6 uses observation logs that Nemotron 3 Ultra built. NIM no longer serves Ultra (HTTP 404 since 2026-12-24), so no held-out run can use v6's setup: the logs for held-out conversations have to come from another observer. Nemotron 3.5 Super is the strongest model NIM still answers with on this key (v8.1), and v9 picked the prompt it answers with. v10 measures what a Super-built log costs on LoCoMo-dev, and, if the cost is small, runs LoCoMo's held-out conversations once with the frozen setup.
 
