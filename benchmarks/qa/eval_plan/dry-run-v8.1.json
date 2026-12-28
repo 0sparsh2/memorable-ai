@@ -1,0 +1,16 @@
+{
+ "amended": "2026-12-25: Nemotron 3.5 Super is the only reader arm (owner); the dry run below is for the amended queue",
+ "CHECK: price-table": "ok ($0; NIM free tier: Nemotron 3.5 Super as reader; Lightning judge)",
+ "CHECK: input-shapes": "ok (queue 682 rows: Super on 347 LoCoMo + 150 LME A7 and 125 D8, judge check 40 + 20)",
+ "CHECK: context-identity": "ok (every row's context, question, date line, answer and abstention flag == v7's A7·P1 or D8·P1 row; v81_build refuses otherwise)",
+ "CHECK: replay-identity": "ok (60/60 judge-check rows carry v7's own Ultra response; no reader row carries a replay)",
+ "CHECK: prompts-render": "ok (the rows are a subset of the first draft's 2,548, which had no unfilled template slot)",
+ "CHECK: blinding": "ok (P1 unchanged from v7; no eval/test/judge/benchmark/score/rubric word)",
+ "CHECK: readers": "ok (super added to READERS; nvidia/nemotron-3.5-super-vl-120b-a12b is in NIM's model listing and answered the probe on 2026-12-25)",
+ "CHECK: thinking": "ok (structural check, no response read: enable_thinking=true puts reasoning in reasoning_content and none in the answer text; false gives 0 reasoning tokens)",
+ "CHECK: length-budget": "ok (largest prompt ~33.8k tokens; the probe prompt of 25,152 tokens answered in 3.7 s)",
+ "CHECK: pipeline": "ok (stub reader and judge answered 682/682, replays judged with no reader call; v81_report scored B22, B23, B24 and the judge check)",
+ "CHECK: split-disjointness": "ok (dev rows only)",
+ "CHECK: tests": "ok (244 passed, 11 for v8.1; the coverage gate is below 80% as before v7)",
+ "DRY_RUN_RESULT": "pass"
+}
