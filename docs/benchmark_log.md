@@ -329,3 +329,35 @@ Notes:
 - LME preference 52 → 84 and LoCoMo multi-hop 69.0 → 84.5 with P1s. Answers are about 8 times longer (median 562 against 58 characters on LME).
 - \*J-lenient with P1s is inflated by the reasoning: 38 of 347 answers pass Mem0's lenient judge and fail the strict one. It is not a number to set beside published scores. Prereg v10 judges the final answer for that.
 - Against the published best: LongMemEval-dev is now 4.3 short (was 10.9 with Super · P1). LoCoMo needs a final-answer judgement before any comparison. Next: prereg v10, Super as observer on LoCoMo, then LoCoMo's held-out run.
+
+## 2026-12-28: v10 stage 1: Super as observer (LoCoMo-dev final-answer J-lenient 95.4; B28 missed by 0.02) (commit 04a1d68)
+
+| QA arm | LoCoMo J-strict | LoCoMo J-lenient | LongMemEval J | answered / queued |
+|---|---|---|---|---|
+| A0 full context | 71.1 [67–75] | 92.7 [91–95] | 51.4 [34–69] | 678 / 1639 |
+| A1 BM25 only | 53.2 [49–57] | — | 70.3 [64–76] | 886 / 2040 |
+| A2 v0.3 (RRF) | 62.2 [58–66] | — | 72.6 [67–79] | 836 / 2040 |
+| A3 current (score fusion + Ettin-17M) | 67.2 [63–71] | 84.4 [82–87] | 75.8 [70–81] | 856 / 2040 |
+| A3w current, 40 turns | 68.8 [65–72] | — | 74.0 [68–80] | 883 / 2040 |
+| A4 current + fine-tuned MiniLM | 62.2 [55–69] | 84.4 [79–89] | 79.0 [68–89] | 242 / 2040 |
+| A5 current + 20 LLM facts | 65.7 [54–77] | 87.1 [79–94] | 75.8 [67–84] | 169 / 599 |
+| A6 current, 80 turns | 82.8 [72–91] | — | 75.8 [68–84] | 157 / 599 |
+| D5 decoy: another conversation's facts | 71.4 [43–100] | — | — | 7 / 100 |
+| A3r A3 answered again (drift check) | 50.0 [0–100] | — | 75.0 [55–95] | 24 / 60 |
+
+Published (self-reported, other answer models): best LoCoMo 93.6 (Agent Zero Memory), best LongMemEval 95.6 (Agent Zero Memory); Zep 81.5 / 71.2. Full table: `python -m benchmarks.qa.compare`.
+
+The table above is the harness's standing QA summary (v4.x arms); this milestone's numbers are below. Retrieval was not rerun: since v7 the only library change is the NIM model list and Super's thinking-off default (afbcb98), and retrieval benchmarks run without an LLM.
+
+**v10 stage 1** (`benchmarks/qa/eval_plan/results-v10.md`). Reader Nemotron 3.5 Super with P1s, LoCoMo-dev 347, Lightning judges:
+
+| Context | J-strict | J-lenient, whole response | J-lenient, final answer |
+|---|---|---|---|
+| A7: excerpts + Ultra's log (v9) | 88.5 [85–92] | 99.4 [99–100] | 95.1 [93–97] |
+| A7s: excerpts + Super's log | 86.5 [83–90] | 99.7 [99–100] | 95.4 [93–97] |
+| D7s decoy: the other conversation's Super log | 75.8 [71–80] | — | — |
+
+- Bars: B28 miss (J-strict −2.0, CI −5.2…+1.1; 7 net questions, 2.02 points against a 2.0 margin), B29 pass (95.4 ≥ 95.0), B30 pass (94 observer calls, no thinking text), B31 pass (+10.7, CI +6.0…+15.0). Drift 92% of 40.
+- The B28 miss means no held-out run under v10. The loss is mostly temporal (92.0 → 84.0, n=75), and at least 3 of its 7 flips have the same final answer under both logs.
+- Against the published best: final-answer J-lenient on dev is 95.4 against Agent Zero Memory's 93.6. That is a dev number on 2 of 10 conversations, with the prompt chosen on them, so it is not a claim; the held-out run is.
+- Run: 20.9 h, 11.8 h of it NIM stalls; $0.
